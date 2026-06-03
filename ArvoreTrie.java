@@ -6,7 +6,7 @@ public class ArvoreTrie {
     }
 
     /**
-     * Inseri uma chave com um valor na arvore trie
+     * Insere uma chave com um valor na arvore trie
      * @param chave letra à ser inserida na arvore
      * @param valor valor associado a chave inserida
      */
@@ -120,7 +120,7 @@ public class ArvoreTrie {
      * @param letras array das letras da chave
      */
     private void regra(char[] letras){
-        if(letras.length <= 3){
+        if(letras.length < 3){
             throw new IllegalArgumentException("A palavra não pode ter menor de 3 caracteres");
         }
     }
