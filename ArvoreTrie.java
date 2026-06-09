@@ -1,4 +1,8 @@
-public class ArvoreTrie {
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+
+public class ArvoreTrie{
     private No raiz;
 
     public ArvoreTrie(){
@@ -11,11 +15,9 @@ public class ArvoreTrie {
      * @param valor valor associado a chave inserida
      */
     public void inserir(String chave, Object valor){
-        chave = chave.toLowerCase().trim();
-        char[] letras = chave.toCharArray();
-        regra(letras);
+        chave = chave.toLowerCase();
         No atual = this.raiz;
-        inserirChave(letras, atual, valor);
+        this.raiz =inserirChave(atual, chave, valor, 0);
 
     }
 
@@ -25,36 +27,32 @@ public class ArvoreTrie {
      * @param atual No atual da arvore
      * @param valor valor associado a chave inserida
      */
-    private void inserirChave(char[] letras, No atual,Object valor){
-        for(char letra : letras){
-            if(letraExiste(atual, letra)){
-                int num = letra - 'a';
-                atual = atual.getFilhos()[num];
-            }
-            else{
-                int num = letra - 'a';
-                No novo = new No();
-                atual.getFilhos()[num] = novo;
-                atual = novo;
-            }
+    private No inserirChave(No atual, String chave,Object valor, int index){
+        if(atual == null) {
+            atual = new No();
         }
-        if(atual.getFim()){
-            throw new IllegalArgumentException("A palavra já existe");
+        if (index == chave.length()) {
+            atual.setValor(valor);
+            atual.setFim(true);
+            return atual;
         }
-        atual.setFim(true);
-        atual.setValor(valor);
+        char letra = chave.charAt(index);
+        atual.getFilhos()[letra - 'a'] = inserirChave(atual.getFilhos()[letra - 'a'], chave, valor,index + 1);
+        return atual;
     }
+
 
     /**
      * busca uma chave na arvore e retorna seu valor
      * @param buscado chave a ser buscada
      */
-    public void buscar(String buscado){
-        buscado = buscado.toLowerCase().trim();
-        char[] letras = buscado.toCharArray();
-        regra(letras);
-        No atual = this.raiz; 
-        System.out.println(buscarChave(letras, atual));      
+    public Object buscar(String buscado){
+        buscado = buscado.toLowerCase();
+        No busca = buscarChave(this.raiz, buscado, 0);
+        if (busca == null) {
+            return null;
+        }
+        return busca.getValor();   
     }
 
     /**
@@ -63,19 +61,16 @@ public class ArvoreTrie {
      * @param atual
      * @return
      */
-    private Object buscarChave(char[] letras, No atual){
-        for(char letra : letras){
-            if(letraExiste(atual, letra)) {
-                int num = letra - 'a';
-                atual = atual.getFilhos()[num];
-                if(atual.getFim() && letra == letras[letras.length - 1]){
-                    return atual.getValor();
-                }
-            }else {
-                throw new IllegalArgumentException("Chave não encontrada");
-            }
+    private No buscarChave(No atual, String chave,int index){
+        if (atual == null) {
+            return null;
         }
-        return null;
+        if (index == chave.length()) {
+            return atual;
+        }
+        char letra = chave.charAt(index);
+        return buscarChave(atual.getFilhos()[letra-'a'], chave, index + 1);
+        
     }
 
     /**
@@ -83,7 +78,7 @@ public class ArvoreTrie {
      * @param chave chave a ser removida
      */
     public void remover(String chave){
-        chave = chave.toLowerCase().trim();
+        chave = chave.toLowerCase();
         No atual = this.raiz;
         this.raiz = removerChave(atual, chave, 0);
     }
@@ -114,18 +109,6 @@ public class ArvoreTrie {
         return null;
     }
 
-
-    /**
-     * aplica uma ou mais regras para a chave
-     * @param letras array das letras da chave
-     */
-    private void regra(char[] letras){
-        if(letras.length < 3){
-            throw new IllegalArgumentException("A palavra não pode ter menor de 3 caracteres");
-        }
-    }
-
-
     /**
      * verifica se a letra existe no No atual
      * @param atual No atual da arvore
@@ -155,6 +138,33 @@ public class ArvoreTrie {
         }
         return false;
     }
+
+    /**
+     * 
+     * @param prefixo
+     * @return
+     */
+    public Iterable<String> acharPrefixos(String prefixo){
+        List<String> lista  = new LinkedList<String>();
+        buscarPrefixos(buscarChave(raiz, prefixo, 0),prefixo, lista);
+        return lista;
+    }
+
+    private void buscarPrefixos(No atual, String prefixo, List<String> lista){
+        if (atual == null) {
+            return;
+        }
+        if (atual.getValor() != null) {
+            lista.add(prefixo);
+        }
+        for(char letra = 'a'; letra <= 'z'; letra++){
+            if (letraExiste(atual, letra)) {
+                buscarPrefixos(atual.getFilhos()[letra -'a'], prefixo + letra, lista);
+            }      
+        }
+    }
+
+
 }
 
 

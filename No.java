@@ -1,6 +1,9 @@
 public class No {
     private No[] filhos;
-    private boolean fim;
+    //O booleano fim e inutil no exemplo atual de arvore
+    //Pois a arvore nesse caso esta funcionado como um hash map
+    //mas se removeria o atual e usaria o fim caso o objetivo da arvore for um autocomplete
+    private boolean fim;  
     private Object valor;
 
     public No() {
